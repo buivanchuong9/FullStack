@@ -1,10 +1,15 @@
 using System.Text;
+using BE;
 using BE.Data;
 using BE.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+
+// phải đọc .env trước khi tạo builder để cấu hình nhận được các giá trị
+// trong .env, "Jwt__Key" được hiểu là "Jwt:Key"
+EnvFile.Load(".env");
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,7 +38,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // Cho phép FE (Vite) gọi API
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
-        policy.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
+        policy.WithOrigins(builder.Configuration["FE_URL"] ?? "http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
 
 // Swagger để test API, có nút Authorize để dán token
 builder.Services.AddEndpointsApiExplorer();

@@ -6,7 +6,23 @@ BE: ASP.NET Core 8 Web API, Entity Framework Core, PostgreSQL, JWT
 
 ## Cách chạy (mở 2 terminal)
 
-PostgreSQL phải đang chạy. Sửa tài khoản kết nối ở `BE/appsettings.json` nếu máy khác.
+### Chuẩn bị trên máy mới
+
+Cài .NET SDK 8, Node.js (20.19 trở lên hoặc 22.12 trở lên) và PostgreSQL.
+
+Tạo file `.env` từ file mẫu (chạy ở thư mục gốc, Windows dùng `copy` thay cho `cp`):
+
+```bash
+cp BE/.env.example BE/.env
+cp FE/.env.example FE/.env
+```
+
+Mở `BE/.env`, sửa `Username` và `Password` cho đúng PostgreSQL trên máy đó.
+File `.env` chứa mật khẩu nên không đưa lên git.
+
+### Chạy
+
+PostgreSQL phải đang chạy.
 
 ```bash
 cd BE

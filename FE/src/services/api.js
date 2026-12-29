@@ -2,7 +2,8 @@ import axios from 'axios'
 
 // axios dùng chung cho cả dự án
 const api = axios.create({
-  baseURL: 'http://localhost:5080/api',
+  // địa chỉ BE khai báo trong file FE/.env
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5080/api',
 })
 
 // tự gắn token JWT vào mỗi request
