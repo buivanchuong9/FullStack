@@ -1,0 +1,16 @@
+/* Ô ngày tháng của lịch hẹn */
+.date-box {
+  width: 76px;
+  flex-shrink: 0;
+  text-align: center;
+  border: 1px solid #e3e9f2;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.date-box span {
+  display: block;
+  background: #0077C8;
+  color: white;
+  font-size: 0.75rem;
+}
+.date-box strong { font-size: 1.5rem; }

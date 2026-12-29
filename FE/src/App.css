@@ -1,0 +1,92 @@
+/* Khung chung của trang: thanh liên hệ, menu, chân trang, nút nổi */
+
+.v-main { overflow-x: clip; }
+
+/* ===== THANH LIÊN HỆ ===== */
+.topbar {
+  width: 100%;
+  background: #005a99;
+  color: #dbe8fc;
+  font-size: 0.8rem;
+}
+.topbar .v-container { display: flex; gap: 24px; padding-top: 8px; padding-bottom: 8px; }
+.topbar .v-icon { margin-right: 6px; color: #f3b98a; }
+
+/* ===== MENU ===== */
+.header { border-bottom: 1px solid #e3e9f2 !important; }
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #0d2247;
+  line-height: 1.2;
+}
+.logo strong { display: block; font-size: 1.15rem; }
+.logo small { display: block; font-size: 0.7rem; color: #5b6577; }
+.logo-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #0077C8;
+  color: white;
+}
+
+.nav-link {
+  color: #33415c;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 8px 0;
+  margin-right: 24px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.3s;
+}
+.nav-link:hover { color: #0077C8; }
+.nav-link.router-link-active:not([href="/"]),
+.nav-link.router-link-exact-active {
+  color: #0077C8;
+  border-bottom-color: #c8651b;
+}
+
+/* ===== CHÂN TRANG ===== */
+.footer {
+  background: #005a99;
+  color: #e8efec;
+}
+.footer a {
+  color: #e8efec;
+  text-decoration: none;
+}
+.footer a:hover { text-decoration: underline; }
+.footer-title { margin-bottom: 12px; font-weight: 700; }
+
+/* ===== NÚT LIÊN HỆ NỔI ===== */
+.floating {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.floating .v-btn { animation: pop 0.5s 0.8s ease backwards; }
+.floating .v-btn:first-child { animation: ring 1.8s infinite; }
+.floating .v-btn:first-child .v-icon { animation: wiggle 3s infinite; }
+
+/* điện thoại: thu gọn logo cho khỏi xuống dòng */
+@media (max-width: 599px) {
+  .logo { white-space: nowrap; margin-right: 0 !important; }
+  .logo small { display: none; }
+}
+
+/* in báo cáo tiến độ: ẩn menu, chân trang, nút nổi */
+@media print {
+  .header, .footer, .floating, .topbar { display: none !important; }
+  .v-main { padding: 0 !important; }
+}

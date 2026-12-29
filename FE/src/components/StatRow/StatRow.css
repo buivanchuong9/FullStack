@@ -1,0 +1,15 @@
+/* Hàng ô thống kê */
+.stat {
+  border: 1px solid #e3e9f2;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(10, 61, 143, 0.05);
+  padding: 14px 18px;
+  background: white;
+  transition: box-shadow 0.25s, translate 0.25s;
+}
+.stat:hover { translate: 0 -5px; box-shadow: 0 14px 28px rgba(10, 61, 143, 0.14); }
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+  animation: pop 0.5s 0.3s ease backwards;
+}

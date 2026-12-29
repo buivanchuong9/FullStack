@@ -1,0 +1,9 @@
+/* Phần chân thẻ bác sĩ (khung thẻ .doctor-card nằm ở assets/style.css) */
+.doctor-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #edf1f8;
+  font-size: 0.85rem;
+}

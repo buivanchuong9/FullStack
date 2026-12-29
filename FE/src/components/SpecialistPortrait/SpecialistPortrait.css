@@ -1,0 +1,13 @@
+/* Ảnh bác sĩ, chưa có ảnh thì hiện chữ cái tên */
+.portrait {
+  display: grid;
+  place-items: center;
+  height: 190px;
+  background: #e3f2fc;
+  color: #0077C8;
+  font-size: 3.2rem;
+  font-weight: 600;
+  letter-spacing: 4px;
+  overflow: hidden;
+}
+.portrait img { width: 100%; height: 100%; object-fit: cover; }

@@ -1,0 +1,60 @@
+/* Khung đăng nhập / đăng ký: một bên ảnh, một bên form */
+.auth { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
+.auth.reverse .auth-photo { order: 2; }
+
+.auth-photo {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 56px;
+  overflow: hidden;
+  color: white;
+}
+.auth-photo img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: zoom 14s ease-in-out infinite alternate;
+}
+/* lớp phủ để chữ đọc được trên ảnh */
+.auth-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgba(0, 60, 105, 0.55), rgba(0, 60, 105, 0.15) 40%, rgba(0, 45, 80, 0.92));
+}
+.auth-logo { display: flex; align-items: center; gap: 10px; color: white; font-size: 1.3rem; font-weight: 700; text-decoration: none; animation: rise 0.6s ease backwards; }
+.auth-logo span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: white; color: #0077C8; }
+.auth-photo h2 { max-width: 420px; margin-bottom: 18px; font-size: clamp(1.8rem, 2.8vw, 2.6rem); animation: from-left 0.7s 0.2s ease backwards; }
+.auth-photo p { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; animation: from-left 0.6s 0.45s ease backwards; }
+.auth-photo p:nth-of-type(2) { animation-delay: 0.6s; }
+.auth-photo p:nth-of-type(3) { animation-delay: 0.75s; }
+.auth-photo p .v-icon { color: #ffd9b8; }
+
+.auth-form { display: flex; flex-direction: column; padding: 28px 24px 40px; }
+.auth-back { align-self: flex-end; color: #5b6577; font-size: 0.9rem; text-decoration: none; }
+.auth-back:hover, .auth-link { color: #0077C8; }
+.auth-link { font-weight: 700; text-decoration: none; }
+.auth-box { width: 100%; max-width: 420px; margin: auto; padding-top: 24px; }
+.auth-box h1 { font-size: 2rem; margin-bottom: 4px; }
+.auth-box .v-input { margin-bottom: 6px; }
+
+/* các ô trong form hiện lần lượt */
+.auth-box > * { animation: from-right 0.6s ease backwards; }
+.auth.reverse .auth-box > * { animation-name: from-left; }
+.auth-box > :nth-child(2) { animation-delay: 0.08s; }
+.auth-box > :nth-child(3) { animation-delay: 0.16s; }
+.auth-box > :nth-child(4) { animation-delay: 0.24s; }
+.auth-box > :nth-child(5) { animation-delay: 0.32s; }
+.auth-box > :nth-child(n + 6) { animation-delay: 0.4s; }
+
+@media (max-width: 959px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth-photo { display: none; }
+}

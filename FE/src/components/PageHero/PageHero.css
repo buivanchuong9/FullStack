@@ -1,0 +1,27 @@
+/* Khối đầu trang nền xanh nhạt */
+.page-hero {
+  width: 100vw;
+  margin: -32px 0 40px calc(50% - 50vw);
+  padding: 36px 0 44px;
+  background: #eaf6fd;
+  color: #10395c;
+}
+.page-hero h1 {
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  animation: from-left 0.6s ease backwards;
+}
+.page-hero .lead {
+  max-width: 640px;
+  margin-top: 8px;
+  color: #46647d;
+  font-size: 1.05rem;
+  animation: from-left 0.6s 0.15s ease backwards;
+}
+.back-link {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #46647d;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.back-link:hover { color: #0077C8; }

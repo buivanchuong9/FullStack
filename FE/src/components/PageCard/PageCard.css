@@ -1,0 +1,6 @@
+/* Tiêu đề đầu các trang quản lý */
+.page-head {
+  border-bottom: 1px solid #e3e9f2;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}

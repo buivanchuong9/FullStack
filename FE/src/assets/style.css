@@ -1,0 +1,120 @@
+/* Chỉ chứa style DÙNG CHUNG cho nhiều màn.
+   Style riêng của màn hay component nào thì nằm trong file .css cùng folder với nó. */
+
+/* ===== CHỮ, THẺ, NÚT ===== */
+.v-application {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  color: #1f2937;
+}
+
+.v-application h1,
+.v-application h2,
+.v-application h3 {
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+/* bỏ kiểu chữ in hoa mặc định của Vuetify */
+.v-application .v-btn {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* bo góc và khoảng cách thống nhất cho toàn web */
+.v-application .v-card { border-radius: 14px; }
+.v-application .v-card--variant-elevated.border,
+.v-application .v-card.border { border-color: #e3e9f2 !important; }
+.v-application .v-btn:not(.v-btn--icon) { border-radius: 8px; font-weight: 600; }
+.v-application .v-field { border-radius: 8px; }
+
+/* hộp thoại nằm ngoài .v-application nên phải khai báo lại */
+.v-overlay-container { font-family: 'Be Vietnam Pro', sans-serif; }
+.v-overlay-container .v-btn { text-transform: none; letter-spacing: 0; border-radius: 8px; font-weight: 600; }
+.v-overlay-container .v-card { border-radius: 14px; }
+
+/* ===== BẢNG ===== */
+.v-table th {
+  white-space: nowrap;
+  font-weight: 600 !important;
+  background: #f3f7fd !important;
+}
+.v-table td {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+.v-table tbody tr:hover { background: #fafaf8; }
+
+/* ===== CLASS DÙNG Ở NHIỀU NƠI ===== */
+.muted { color: #5b6577; }
+
+.eyebrow {
+  color: #a8520f;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.more { color: #0077C8; font-weight: 600; }
+
+.section-title {
+  font-size: 1.7rem;
+  margin-bottom: 28px;
+}
+
+.row-item {
+  padding: 16px 0;
+  border-bottom: 1px solid #edf1f8;
+}
+.row-item:last-child { border-bottom: 0; }
+
+.check-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+
+.side-card {
+  position: sticky;
+  top: 136px;
+  padding: 26px;
+  border: 1px solid #e3e9f2;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(10, 61, 143, 0.08);
+}
+
+/* thẻ bác sĩ, thẻ chương trình */
+.doctor-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #e3e9f2;
+  border-radius: 14px;
+  background: white;
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.doctor-card:hover,
+.doctor-card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(10, 61, 143, 0.12);
+}
+.doctor-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px 22px;
+}
+.doctor-body h3 { font-size: 1.2rem; margin: 2px 0 6px; }
+.doctor-card .doctor-body { position: relative; background: white; }
+
+/* thanh kỹ năng */
+.bar-row { display: grid; grid-template-columns: 70px 1fr 14px; align-items: center; gap: 8px; margin-top: 5px; }
+.bar { height: 6px; border-radius: 6px; background: #e3f2fc; }
+.bar i { display: block; height: 100%; border-radius: 6px; background: #0077C8; animation: grow 1.2s ease both; }
+
+/* phần tử dùng v-reveal: cuộn tới thì hiện dần */
+.reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.show { opacity: 1; transform: none; }
+
+/* ===== KHI IN ===== */
+@media print {
+  .no-print { display: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
