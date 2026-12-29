@@ -25,15 +25,7 @@
 }
 .logo strong { display: block; font-size: 1.15rem; }
 .logo small { display: block; font-size: 0.7rem; color: #5b6577; }
-.logo-mark {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: #0077C8;
-  color: white;
-}
+.logo-mark { width: 42px; height: 42px; }
 
 .nav-link {
   color: #33415c;
@@ -57,13 +49,35 @@
 .footer {
   background: #005a99;
   color: #e8efec;
+  font-size: 0.85rem;
 }
-.footer a {
-  color: #e8efec;
-  text-decoration: none;
-}
+/* chừa bên phải để nút nổi không che chữ */
+.footer .v-container { padding-top: 18px; padding-bottom: 14px; padding-right: 88px; }
+.footer a { color: #e8efec; text-decoration: none; }
 .footer a:hover { text-decoration: underline; }
-.footer-title { margin-bottom: 12px; font-weight: 700; }
+.footer .v-icon { margin-right: 6px; }
+/* viền trắng để logo xanh nổi trên nền xanh */
+.footer-brand img { width: 26px; height: 26px; margin-right: 8px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 7px; }
+
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 32px;
+}
+.footer-brand { display: flex; align-items: center; font-size: 1rem; font-weight: 700; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.footer-contact a { display: inline-flex; align-items: center; }
+
+.footer-bottom {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  color: #c3d8ee;
+  font-size: 0.78rem;
+}
+.footer-bottom a { text-decoration: underline; }
 
 /* ===== NÚT LIÊN HỆ NỔI ===== */
 .floating {

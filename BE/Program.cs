@@ -4,6 +4,7 @@ using BE.Data;
 using BE.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -15,7 +16,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 // tắt kiểu lỗi mặc định để mọi lỗi cùng dạng { code, message } ở bên dưới
 builder.Services.AddControllers()
-    .ConfigureApiBehaviorOptions(options => options.SuppressMapClientErrors = true);
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.SuppressMapClientErrors = true;
+        options.InvalidModelStateResponseFactory = ErrorHandling.InvalidInput;
+    });
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddScoped<TokenService>();
@@ -72,24 +77,14 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors();
 
-// ===== XỬ LÝ LỖI: mọi lỗi đều trả về { code, message } =====
-// lỗi không lường trước (code bị exception) -> 500
-app.UseExceptionHandler(handler => handler.Run(context =>
-    context.Response.WriteAsJsonAsync(new { code = 500, message = "Lỗi máy chủ, thử lại sau" })));
+// ===== XỬ LÝ LỖI: chi tiết trong ErrorHandling.cs =====
+app.UseExceptionHandler(handler => handler.Run(ErrorHandling.HandleException));
+app.UseStatusCodePages(context => ErrorHandling.DescribeStatus(context.HttpContext.Response));
 
-// các mã lỗi chưa có nội dung (401, 403, 404...) thì thêm câu giải thích
-app.UseStatusCodePages(context =>
-{
-    var response = context.HttpContext.Response;
-    var message = response.StatusCode switch
-    {
-        401 => "Bạn chưa đăng nhập hoặc phiên đã hết hạn",
-        403 => "Bạn không có quyền xem hoặc sửa dữ liệu này",
-        404 => "Không tìm thấy dữ liệu",
-        _ => "Yêu cầu không hợp lệ"
-    };
-    return response.WriteAsJsonAsync(new { code = response.StatusCode, message });
-});
+// ảnh người dùng tải lên nằm trong thư mục uploads
+var uploads = Path.Combine(app.Environment.ContentRootPath, "uploads");
+Directory.CreateDirectory(uploads);
+app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(uploads), RequestPath = "/uploads" });
 
 app.UseAuthentication();
 app.UseAuthorization();

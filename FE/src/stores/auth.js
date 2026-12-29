@@ -33,7 +33,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   function logout() {
     user.value = null
-    localStorage.clear()
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
   }
 
   return { user, isLoggedIn, role, login, register, logout, setName }

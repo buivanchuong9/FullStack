@@ -59,11 +59,20 @@ Lần chạy đầu BE tự tạo database `trungtam_chamnoi` và dữ liệu m�
 | Xem hồ sơ bác sĩ (không cần đăng nhập) | Có | Sửa hồ sơ của mình | Sửa mọi hồ sơ |
 | Xem chương trình can thiệp | Có | Có | Có (thêm, sửa, xóa) |
 | Hồ sơ trẻ | Con mình: thêm, sửa, xóa | Xem trẻ được phân công | Sửa, xóa, phân công |
-| Lịch đánh giá / tư vấn | Đặt, hủy | Bảng Kanban: kéo thẻ đổi trạng thái lịch được giao | Xác nhận, phân công |
+| Lịch đánh giá / tư vấn | Đặt, hủy | Bảng Kanban lịch đã được duyệt: hoàn thành, hủy | Phê duyệt, chọn bác sĩ khám |
+| Đánh giá ban đầu, mục tiêu | Xem | Ghi cho trẻ được phân công | Ghi, sửa |
 | Tiến độ từng buổi | Xem | Thêm, sửa, xóa | Xem |
 | Tổng quan (biểu đồ) | Không có | Trẻ được phân công | Toàn trung tâm |
 | Tài khoản của tôi, đổi mật khẩu | Có | Có | Có |
 | Quản lý tài khoản | | | Xem, thêm, sửa, đặt lại mật khẩu |
+
+## Luồng sử dụng
+
+1. Phụ huynh đăng ký tài khoản, thêm hồ sơ trẻ.
+2. Phụ huynh đặt lịch Đánh giá, có thể đề nghị một bác sĩ.
+3. Admin chọn bác sĩ còn trống và phê duyệt. Trẻ được giao cho bác sĩ đó.
+4. Bác sĩ ghi đánh giá ban đầu, mục tiêu, rồi ghi từng buổi học.
+5. Phụ huynh xem đánh giá, tiến độ, bài tập và đặt lịch Tư vấn.
 
 ## Cấu trúc
 
@@ -120,5 +129,5 @@ Highcharts miễn phí cho mục đích học tập, phi thương mại; dùng t
 ## Bác sĩ và chương trình
 
 Tên, bằng cấp, kinh nghiệm của bác sĩ trong dữ liệu mẫu là **hư cấu**, chỉ để trình bày. Sửa ở trang
-Tài khoản (Admin) hoặc "tài khoản của tôi" (bác sĩ). Ảnh chân dung: chép vào `FE/public/images`
-rồi nhập đường dẫn, ví dụ `/images/ten-anh.jpg`.
+Tài khoản (Admin) hoặc "tài khoản của tôi" (bác sĩ). Ảnh chân dung: bấm "Tải ảnh lên" trong form hồ sơ,
+file được lưu ở `BE/uploads` trên từng máy (không đưa lên git).

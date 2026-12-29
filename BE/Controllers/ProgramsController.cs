@@ -20,7 +20,7 @@ public class ProgramsController : BaseController
     public IActionResult GetById(int id)
     {
         var program = _db.Programs.Find(id);
-        return program == null ? NotFound() : Ok(program);
+        return program == null ? Error(404, "Không tìm thấy chương trình") : Ok(program);
     }
 
     [HttpPost]
@@ -39,7 +39,7 @@ public class ProgramsController : BaseController
     public IActionResult Update(int id, ProgramRequest request)
     {
         var program = _db.Programs.Find(id);
-        if (program == null) return NotFound();
+        if (program == null) return Error(404, "Không tìm thấy chương trình");
 
         Copy(request, program);
         _db.SaveChanges();
@@ -51,7 +51,7 @@ public class ProgramsController : BaseController
     public IActionResult Delete(int id)
     {
         var program = _db.Programs.Find(id);
-        if (program == null) return NotFound();
+        if (program == null) return Error(404, "Không tìm thấy chương trình");
 
         _db.Programs.Remove(program);
         _db.SaveChanges();

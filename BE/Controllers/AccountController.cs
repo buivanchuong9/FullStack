@@ -19,7 +19,7 @@ public class AccountController : BaseController
     public IActionResult Get()
     {
         var user = _db.Users.Find(UserId);
-        if (user == null) return NotFound();
+        if (user == null) return Error(404, "Không tìm thấy tài khoản");
         return Ok(new { user.Id, user.FullName, user.Email, user.Phone, user.Role });
     }
 
@@ -27,7 +27,7 @@ public class AccountController : BaseController
     public IActionResult Update(ProfileRequest request)
     {
         var user = _db.Users.Find(UserId);
-        if (user == null) return NotFound();
+        if (user == null) return Error(404, "Không tìm thấy tài khoản");
 
         user.FullName = request.FullName;
         user.Phone = request.Phone;
@@ -39,11 +39,11 @@ public class AccountController : BaseController
     public IActionResult ChangePassword(ChangePasswordRequest request)
     {
         var user = _db.Users.Find(UserId);
-        if (user == null) return NotFound();
+        if (user == null) return Error(404, "Không tìm thấy tài khoản");
 
         var hasher = new PasswordHasher<User>();
         if (hasher.VerifyHashedPassword(user, user.PasswordHash, request.OldPassword) == PasswordVerificationResult.Failed)
-            return BadRequest(new { message = "Mật khẩu cũ không đúng" });
+            return Error(400, "Mật khẩu cũ không đúng");
 
         user.PasswordHash = hasher.HashPassword(user, request.NewPassword);
         _db.SaveChanges();

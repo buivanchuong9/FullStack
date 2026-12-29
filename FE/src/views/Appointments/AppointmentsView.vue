@@ -7,6 +7,7 @@ import { getChildren } from '@/services/childService'
 import { getUsers } from '@/services/userService'
 import { getError } from '@/services/api'
 import { formatTime, statusColors } from '@/utils/format'
+import { usePagination } from '@/utils/usePagination'
 import PageCard from '@/components/PageCard/PageCard.vue'
 import StatRow from '@/components/StatRow/StatRow.vue'
 import DoctorSchedule from '@/components/DoctorSchedule/DoctorSchedule.vue'
@@ -27,9 +28,23 @@ const dialog = ref(false)
 const countBy = (status) => appointments.value.filter((a) => a.status === status).length
 const stats = computed(() => statuses.map((s) => ({ label: s, value: countBy(s) })))
 
+// lịch chờ duyệt xếp lên đầu để admin xử lý trước
 const filtered = computed(() =>
-  appointments.value.filter((a) => tab.value === 'Tất cả' || a.status === tab.value),
+  appointments.value
+    .filter((a) => tab.value === 'Tất cả' || a.status === tab.value)
+    .sort((a, b) => (b.status === 'Chờ xác nhận') - (a.status === 'Chờ xác nhận')),
 )
+
+// bác sĩ đã được duyệt lịch khác cùng giờ thì không cho chọn
+function doctorOptions(item) {
+  return specialists.value.map((doctor) => {
+    const busy = appointments.value.some(
+      (a) => a.id !== item.id && a.specialistId === doctor.id && a.time === item.time && a.status === 'Đã xác nhận',
+    )
+    return { ...doctor, props: { disabled: busy, subtitle: busy ? 'Đã có lịch giờ này' : 'Còn trống' } }
+  })
+}
+const { page, pageCount, pageItems } = usePagination(filtered)
 
 async function run(action, message) {
   error.value = ''
@@ -109,6 +124,9 @@ function cancel(item) {
   )
 }
 
+// lịch đã kết thúc thì khóa
+const isClosed = (item) => ['Hoàn thành', 'Đã hủy'].includes(item.status)
+
 const day = (time) => new Date(time).getDate()
 const month = (time) => `Th ${new Date(time).getMonth() + 1}/${new Date(time).getFullYear()}`
 </script>
@@ -133,7 +151,7 @@ const month = (time) => `Th ${new Date(time).getMonth() + 1}/${new Date(time).ge
 
     <v-progress-linear v-if="loading" indeterminate color="primary" />
 
-    <v-row v-for="item in filtered" :key="item.id" class="row-item ma-0" align="center">
+    <v-row v-for="item in pageItems" :key="item.id" class="row-item ma-0" align="center">
       <v-col cols="12" md="5" class="d-flex ga-4 px-0">
         <div class="date-box">
           <span>{{ month(item.time) }}</span>
@@ -149,20 +167,22 @@ const month = (time) => `Th ${new Date(time).getMonth() + 1}/${new Date(time).ge
       <template v-if="auth.role === 'Admin'">
         <v-col cols="12" sm="6" md="3">
           <v-select
-            :model-value="item.specialistId" :items="specialists" item-title="fullName" item-value="id"
+            :model-value="item.specialistId" :items="doctorOptions(item)" item-title="fullName" item-value="id" item-props="props"
             label="Bác sĩ" density="compact" hide-details clearable
+            :disabled="isClosed(item)"
             @update:model-value="(value) => changeSpecialist(item, value)"
           />
         </v-col>
         <v-col cols="12" sm="6" md="2">
           <v-select
             :model-value="item.status" :items="statuses" label="Trạng thái" density="compact" hide-details
+            :disabled="isClosed(item)"
             @update:model-value="(value) => changeStatus(item, value)"
           />
         </v-col>
         <v-col cols="12" md="2" class="text-md-right">
           <v-btn v-if="item.status === 'Chờ xác nhận'" color="primary" size="small" @click="changeStatus(item, 'Đã xác nhận')">
-            Xác nhận
+            Phê duyệt
           </v-btn>
         </v-col>
       </template>
@@ -170,7 +190,8 @@ const month = (time) => `Th ${new Date(time).getMonth() + 1}/${new Date(time).ge
       <template v-else>
         <v-col cols="12" sm="6" md="4">
           <p class="text-caption muted">Bác sĩ</p>
-          <p>{{ item.specialistName || 'Chưa phân công' }}</p>
+          <p>{{ item.specialistName || 'Trung tâm sắp xếp' }}</p>
+          <p v-if="item.status === 'Chờ xác nhận'" class="text-caption muted">Đề nghị, chờ trung tâm duyệt</p>
         </v-col>
         <v-col cols="12" sm="6" md="3" class="text-md-right">
           <v-chip size="small" :color="statusColors[item.status]">{{ item.status }}</v-chip>
@@ -184,6 +205,7 @@ const month = (time) => `Th ${new Date(time).getMonth() + 1}/${new Date(time).ge
       </template>
     </v-row>
 
+    <v-pagination v-if="pageCount > 1" v-model="page" :length="pageCount" :total-visible="7" class="mt-4" />
     <p v-if="!loading && filtered.length === 0" class="muted text-center py-6">Không có lịch hẹn nào.</p>
   </PageCard>
   </template>

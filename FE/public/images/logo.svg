@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <!-- logo LittleVoice: bong bóng thoại có sóng âm của giọng nói -->
+  <rect width="64" height="64" rx="16" fill="#0077C8"/>
+  <path fill="#fff" d="M32 11C19.300 11 10 19.200 10 30c0 5.300 2.300 10 6.200 13.400L14 53.500l11.800-5.300c2 .5 4 .8 6.200.8 12.700 0 22-8.200 22-19S44.700 11 32 11z"/>
+  <g stroke="#0077C8" stroke-width="4.600" stroke-linecap="round">
+    <path d="M21 27v6M26.500 23v14M37.500 23v14M43 27v6"/>
+  </g>
+  <path d="M32 19v22" stroke="#C8651B" stroke-width="4.600" stroke-linecap="round"/>
+</svg>

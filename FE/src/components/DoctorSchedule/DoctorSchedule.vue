@@ -1,6 +1,7 @@
 <!-- Lịch hẹn của bác sĩ: tải dữ liệu, đổi trạng thái, lỗi thì rollback -->
 <script setup>
 import { onMounted, ref } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 import { useNotifyStore } from '@/stores/notify'
 import { changeAppointmentStatus, getAppointments } from '@/services/appointmentService'
 import { getError } from '@/services/api'
@@ -8,16 +9,21 @@ import { formatDate, formatTime, statusColors } from '@/utils/format'
 import KanbanBoard from '@/components/KanbanBoard/KanbanBoard.vue'
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.vue'
 
+const auth = useAuthStore()
 const notify = useNotifyStore()
 const appointments = ref([])
 const error = ref('')
 const pending = ref(null) // thay đổi đang chờ bấm Đồng ý
 
-const columns = Object.keys(statusColors)
+// lịch chờ duyệt do admin xử lý, bác sĩ chỉ thấy lịch đã duyệt
+const columns = Object.keys(statusColors).filter((status) => status !== 'Chờ xác nhận')
+
+async function load() {
+  appointments.value = (await getAppointments()).data
+}
 
 // được chuyển từ trạng thái nào sang trạng thái nào (BE cũng kiểm tra giống vậy)
 const rules = {
-  'Chờ xác nhận': ['Đã xác nhận', 'Đã hủy'],
   'Đã xác nhận': ['Hoàn thành', 'Đã hủy'],
 }
 const canMove = (item, status) => !!rules[item.status]?.includes(status)
@@ -40,7 +46,7 @@ async function move({ item, status }) {
 
 onMounted(async () => {
   try {
-    appointments.value = (await getAppointments()).data
+    await load()
   } catch (e) {
     error.value = getError(e)
   }
@@ -60,7 +66,9 @@ onMounted(async () => {
       <p>{{ item.type }}, {{ formatTime(item.time) }} {{ formatDate(item.time) }}</p>
       <p class="muted">PH {{ item.parentName }} {{ item.parentPhone }}</p>
       <p v-if="item.note" class="muted">Ghi chú: {{ item.note }}</p>
-      <RouterLink :to="`/children/${item.childId}`" draggable="false">Hồ sơ</RouterLink>
+      <RouterLink v-if="item.childSpecialistId === auth.user.id" :to="`/children/${item.childId}`" draggable="false">
+        Hồ sơ
+      </RouterLink>
 
       <!-- cho màn hình cảm ứng, không kéo thả được -->
       <div v-if="rules[item.status]" class="mt-1">
@@ -68,7 +76,7 @@ onMounted(async () => {
           v-for="status in rules[item.status]" :key="status" size="x-small" variant="text" color="primary"
           @click="pending = { item, status }"
         >
-          {{ status === 'Đã hủy' ? 'Hủy' : status === 'Hoàn thành' ? 'Hoàn thành' : 'Xác nhận' }}
+          {{ status === 'Đã hủy' ? 'Hủy' : 'Hoàn thành' }}
         </v-btn>
       </div>
     </template>

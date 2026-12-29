@@ -24,7 +24,7 @@ public class AuthController : BaseController
     {
         var email = request.Email.Trim().ToLower();
         if (_db.Users.Any(u => u.Email == email))
-            return BadRequest(new { message = "Email đã được sử dụng" });
+            return Error(409, "Email đã được sử dụng");
 
         var user = new User { FullName = request.FullName, Email = email, Phone = request.Phone, Role = Roles.Parent };
         user.PasswordHash = new PasswordHasher<User>().HashPassword(user, request.Password);
@@ -42,7 +42,7 @@ public class AuthController : BaseController
 
         if (user == null || new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHash, request.Password)
                 == PasswordVerificationResult.Failed)
-            return BadRequest(new { message = "Sai email hoặc mật khẩu" });
+            return Error(401, "Sai email hoặc mật khẩu");
 
         return Ok(LoginResult(user));
     }

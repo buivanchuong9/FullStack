@@ -13,7 +13,7 @@ defineProps({
     <aside class="auth-photo">
       <img :src="image" alt="" />
       <RouterLink to="/" class="auth-logo">
-        <span><v-icon icon="mdi-sprout" /></span> Mầm Nói
+        <img src="/images/logo.svg" alt="" /> LittleVoice
       </RouterLink>
       <div>
         <h2>{{ heading }}</h2>

@@ -1,14 +1,17 @@
 <script setup>
-import { computed } from 'vue'
-import { RouterView, useRouter } from 'vue-router'
+import { computed, nextTick, watch } from 'vue'
+import { RouterView, useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useAuthStore } from '@/stores/auth'
 import { useNotifyStore } from '@/stores/notify'
 import { center } from '@/utils/center'
+import { startTour, startTourOnce } from '@/utils/tour'
 
 const auth = useAuthStore()
 const notify = useNotifyStore()
 const router = useRouter()
+const route = useRoute()
+const year = new Date().getFullYear()
 const { mdAndUp, lgAndUp } = useDisplay() // màn hình nhỏ thì gom menu lại
 
 const roleNames = { Parent: 'Phụ huynh', Specialist: 'Bác sĩ', Admin: 'Admin' }
@@ -31,6 +34,17 @@ const menu = computed(() => {
   }
   return items
 })
+
+// đăng nhập xong, menu đã hiện thì mới chạy hướng dẫn
+watch(
+  () => auth.isLoggedIn && !route.meta.blank,
+  async (ready) => {
+    if (!ready) return
+    await nextTick()
+    setTimeout(() => auth.user && startTourOnce(auth.user), 600) // chờ hiệu ứng vào trang
+  },
+  { immediate: true },
+)
 
 function logout() {
   auth.logout()
@@ -58,22 +72,26 @@ function logout() {
       </div>
       <v-container class="d-flex align-center py-0" style="height: 76px">
         <RouterLink to="/" class="logo mr-8">
-          <span class="logo-mark"><v-icon icon="mdi-sprout" size="24" /></span>
+          <img src="/images/logo.svg" alt="" class="logo-mark" />
           <span>
-            <strong>Mầm Nói</strong>
+            <strong>LittleVoice</strong>
             <small>Trung tâm can thiệp trẻ</small>
           </span>
         </RouterLink>
 
         <nav v-if="lgAndUp">
-          <RouterLink v-for="item in menu" :key="item.to" :to="item.to" class="nav-link">
+          <RouterLink v-for="item in menu" :key="item.to" :to="item.to" :data-tour="item.to" class="nav-link">
             {{ item.title }}
           </RouterLink>
         </nav>
         <v-spacer />
 
         <template v-if="auth.isLoggedIn">
-          <v-btn variant="text" to="/profile" prepend-icon="mdi-account-circle" class="mr-2">
+          <v-btn
+            icon="mdi-help-circle-outline" variant="text" size="small" title="Hướng dẫn sử dụng"
+            aria-label="Hướng dẫn sử dụng" data-tour="help" @click="startTour(auth.user)"
+          />
+          <v-btn variant="text" to="/profile" data-tour="profile" prepend-icon="mdi-account-circle" class="mr-2">
             <span v-if="mdAndUp">{{ roleNames[auth.role] }}</span>
           </v-btn>
           <v-btn variant="outlined" color="primary" size="small" @click="logout">Đăng xuất</v-btn>
@@ -85,7 +103,7 @@ function logout() {
 
         <v-menu v-if="!lgAndUp">
           <template #activator="{ props }">
-            <v-btn v-bind="props" icon="mdi-menu" variant="text" />
+            <v-btn v-bind="props" icon="mdi-menu" variant="text" data-tour="menu" />
           </template>
           <v-list>
             <v-list-item v-for="item in menu" :key="item.to" :to="item.to" :title="item.title" />
@@ -106,30 +124,26 @@ function logout() {
       </v-container>
     </v-main>
 
-    <footer class="footer py-12">
+    <!-- chân trang gọn: một hàng liên kết, một hàng bản quyền -->
+    <footer class="footer">
       <v-container>
-        <v-row>
-          <v-col cols="12" md="6">
-            <h3 class="mb-3">Trung tâm Mầm Nói</h3>
-            <p class="text-body-2" style="max-width: 360px">
-              Đánh giá, can thiệp và đồng hành cùng gia đình có trẻ chậm nói.
-            </p>
-            <p class="text-body-2 mt-4"><v-icon icon="mdi-map-marker" size="16" class="mr-2" />{{ center.address }}</p>
-            <p class="text-body-2"><v-icon icon="mdi-phone" size="16" class="mr-2" />{{ center.hotline }}</p>
-            <p class="text-body-2"><v-icon icon="mdi-email" size="16" class="mr-2" />{{ center.email }}</p>
-          </v-col>
-          <v-col cols="12" md="3">
-            <p class="footer-title">Khám phá</p>
-            <p v-for="item in menu" :key="item.to" class="text-body-2 mb-1">
-              <RouterLink :to="item.to">{{ item.title }}</RouterLink>
-            </p>
-          </v-col>
-          <v-col cols="12" md="3">
-            <p class="footer-title">Thông tin</p>
-            <p class="text-body-2">Bài tập lớn môn học.</p>
-            <p class="text-body-2">Ảnh minh họa. <a href="/images/nguon.txt" target="_blank"><u>Nguồn ảnh</u></a></p>
-          </v-col>
-        </v-row>
+        <div class="footer-row">
+          <RouterLink to="/" class="footer-brand">
+            <img src="/images/logo.svg" alt="" />LittleVoice
+          </RouterLink>
+          <nav class="footer-links" aria-label="Liên kết chân trang">
+            <RouterLink v-for="item in menu" :key="item.to" :to="item.to">{{ item.title }}</RouterLink>
+          </nav>
+          <div class="footer-links footer-contact">
+            <a :href="`tel:${center.hotline.replace(/\s/g, '')}`"><v-icon icon="mdi-phone" size="15" />{{ center.hotline }}</a>
+            <a :href="`mailto:${center.email}`"><v-icon icon="mdi-email" size="15" />{{ center.email }}</a>
+          </div>
+        </div>
+
+        <div class="footer-row footer-bottom">
+          <span>© {{ year }} Trung tâm LittleVoice · {{ center.address }}</span>
+          <span>Bài tập lớn môn học · Ảnh minh họa, <a href="/images/nguon.txt" target="_blank">nguồn ảnh</a></span>
+        </div>
       </v-container>
     </footer>
 

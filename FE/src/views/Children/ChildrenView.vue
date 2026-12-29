@@ -6,6 +6,7 @@ import * as childService from '@/services/childService'
 import { getUsers } from '@/services/userService'
 import { getError } from '@/services/api'
 import { formatDate, getAge, getInitial } from '@/utils/format'
+import { usePagination } from '@/utils/usePagination'
 import PageCard from '@/components/PageCard/PageCard.vue'
 import StatRow from '@/components/StatRow/StatRow.vue'
 
@@ -64,10 +65,11 @@ onMounted(() =>
     if (auth.role === 'Admin') specialists.value = (await getUsers('Specialist')).data
   }),
 )
+const { page, pageCount, pageItems } = usePagination(filtered)
 
 // mở form: không truyền gì là thêm mới, truyền child là sửa
 function openForm(child) {
-  form.value = child ? { ...child } : { fullName: '', birthDate: '', gender: 'Nam', note: '', address: '', diagnosis: '', goal: '' }
+  form.value = child ? { ...child } : { fullName: '', birthDate: '', gender: 'Nam', note: '', address: '' }
   error.value = ''
   dialog.value = true
 }
@@ -122,7 +124,7 @@ function assign(id, specialistId) {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="child in filtered" :key="child.id">
+        <tr v-for="child in pageItems" :key="child.id">
           <td class="text-no-wrap">
             <div class="d-flex align-center ga-3">
               <v-avatar color="primary" size="36">{{ getInitial(child.fullName) }}</v-avatar>
@@ -164,6 +166,7 @@ function assign(id, specialistId) {
         </tr>
       </tbody>
     </v-table>
+    <v-pagination v-if="pageCount > 1" v-model="page" :length="pageCount" :total-visible="7" class="mt-4" />
     <p v-if="!loading && filtered.length === 0" class="muted text-center py-6">Không có hồ sơ nào.</p>
   </PageCard>
 
@@ -177,8 +180,9 @@ function assign(id, specialistId) {
         </v-row>
         <v-textarea v-model="form.note" label="Tình trạng ngôn ngữ" hint="Ví dụ: đã nói được những từ nào, khó khăn gì" persistent-hint rows="2" />
         <v-text-field v-model="form.address" label="Địa chỉ" class="mt-3" />
-        <v-textarea v-model="form.diagnosis" label="Đánh giá ban đầu" rows="2" />
-        <v-textarea v-model="form.goal" label="Mục tiêu can thiệp" rows="2" />
+        <v-alert type="info" variant="tonal" density="compact">
+          Đánh giá ban đầu và mục tiêu can thiệp sẽ do bác sĩ điền sau buổi khám. Phụ huynh chỉ cần ghi những gì mình thấy ở con.
+        </v-alert>
         <div class="d-flex justify-end ga-2 mt-4">
           <v-btn variant="text" @click="dialog = false">Đóng</v-btn>
           <v-btn type="submit" color="primary">Lưu</v-btn>

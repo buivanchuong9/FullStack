@@ -86,7 +86,59 @@ public static class DbSeeder
             new Appointment { Child = bin, Specialist = specialist, Time = today.AddDays(-20).AddHours(8), Type = "Đánh giá", Status = AppointmentStatus.Done },
             new Appointment { Child = na, Time = today.AddDays(-9).AddHours(15), Type = "Tư vấn", Note = "Gia đình bận", Status = AppointmentStatus.Cancelled });
 
+        AddMoreData(db, specialist, specialist2);
+
         db.SaveChanges();
+    }
+
+    // Thêm nhiều phụ huynh, trẻ, buổi học, lịch hẹn để bảng và biểu đồ nhìn rõ hơn
+    private static void AddMoreData(AppDbContext db, User ha, User trang)
+    {
+        var nam = CreateUser("Hoàng Đức Nam", "nam@gmail.com", Roles.Specialist);
+        SetProfile(nam, "Chuyên viên âm ngữ trị liệu", "Kỹ năng giao tiếp theo nhóm", 4,
+            "Cử nhân Giáo dục đặc biệt\nChứng chỉ Âm ngữ trị liệu",
+            "Giúp trẻ tự tin trò chuyện qua trò chơi nhóm và đóng vai.");
+        db.Users.Add(nam);
+
+        // tên trẻ, giới tính, tuổi (tháng), tên phụ huynh, email, quận, tình trạng
+        var list = new (string Name, string Gender, int Months, string Parent, string Email, string District, string Note)[]
+        {
+            ("Khánh Vy", "Nữ", 30, "Đỗ Thị Lan", "lan@gmail.com", "Ba Đình", "Ít bắt chước âm thanh"),
+            ("Tuấn Kiệt", "Nam", 48, "Vũ Văn Hùng", "hung@gmail.com", "Hoàng Mai", "Phát âm ngọng nhiều âm"),
+            ("Bảo Ngọc", "Nữ", 40, "Bùi Thị Mai", "mai@gmail.com", "Long Biên", "Vốn từ ít so với tuổi"),
+            ("Hải Đăng", "Nam", 26, "Ngô Quang Dũng", "dung@gmail.com", "Tây Hồ", "Chưa ghép được 2 từ"),
+            ("Phương Linh", "Nữ", 60, "Đặng Thị Thu", "thu@gmail.com", "Cầu Giấy", "Ngại nói trước đông người"),
+            ("Quang Anh", "Nam", 52, "Lý Văn Sơn", "son@gmail.com", "Đống Đa", "Khó kể lại sự việc"),
+            ("Thảo My", "Nữ", 34, "Phan Thị Yến", "yen@gmail.com", "Hai Bà Trưng", "Ít phản ứng khi gọi tên"),
+            ("Minh Khang", "Nam", 45, "Trịnh Văn Long", "long@gmail.com", "Thanh Trì", "Câu nói còn ngắn")
+        };
+
+        var specialists = new[] { ha, trang, nam };
+        var today = DateTime.Today;
+
+        for (int i = 0; i < list.Length; i++)
+        {
+            var item = list[i];
+            var parent = CreateUser(item.Parent, item.Email, Roles.Parent);
+            parent.Phone = $"09000001{i:00}";
+            var specialist = specialists[i % specialists.Length];
+            var birthDate = DateOnly.FromDateTime(today.AddMonths(-item.Months));
+            var child = CreateChild(item.Name, birthDate, item.Gender, item.Note, parent, specialist);
+            SetDetail(child, item.District + ", Hà Nội", item.Note, "Giao tiếp chủ động hơn sau 3 tháng");
+            db.Children.Add(child);
+
+            // mỗi trẻ 3 đến 6 buổi, điểm tăng dần
+            var scores = Enumerable.Range(0, 3 + i % 4).Select(n => 4 + (n + i % 3) / 2 + n / 2).ToArray();
+            AddSessions(db, child, specialist, scores);
+
+            db.Appointments.AddRange(
+                new Appointment { Child = child, Specialist = specialist, Time = today.AddDays(-30 + i).AddHours(8 + i), Type = "Đánh giá", Status = AppointmentStatus.Done },
+                new Appointment
+                {
+                    Child = child, Specialist = specialist, Time = today.AddDays(1 + i).AddHours(9 + i % 7), Type = "Tư vấn",
+                    Status = i % 2 == 0 ? AppointmentStatus.Confirmed : AppointmentStatus.Pending
+                });
+        }
     }
 
     private static Child CreateChild(string name, DateOnly birthDate, string gender, string note, User parent, User? specialist) =>

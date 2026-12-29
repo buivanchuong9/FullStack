@@ -19,8 +19,8 @@ public class SessionsController : BaseController
     public IActionResult GetByChild(int childId)
     {
         var child = _db.Children.Find(childId);
-        if (child == null) return NotFound();
-        if (!CanAccess(child)) return Forbid();
+        if (child == null) return Error(404, "Không tìm thấy buổi học");
+        if (!CanAccess(child)) return Error(403, "Bạn không có quyền với buổi học này");
 
         var result = _db.Sessions
             .Where(s => s.ChildId == childId)
@@ -41,8 +41,8 @@ public class SessionsController : BaseController
     public IActionResult Create(SessionRequest request)
     {
         var child = _db.Children.Find(request.ChildId);
-        if (child == null) return NotFound();
-        if (!CanAccess(child)) return Forbid();
+        if (child == null) return Error(404, "Không tìm thấy buổi học");
+        if (!CanAccess(child)) return Error(403, "Bạn không có quyền với buổi học này");
 
         var session = new LessonSession { ChildId = child.Id, SpecialistId = UserId };
         Copy(request, session);
@@ -56,8 +56,8 @@ public class SessionsController : BaseController
     public IActionResult Update(int id, SessionRequest request)
     {
         var session = _db.Sessions.Find(id);
-        if (session == null) return NotFound();
-        if (!CanAccess(_db.Children.Find(session.ChildId)!)) return Forbid();
+        if (session == null) return Error(404, "Không tìm thấy buổi học");
+        if (!CanAccess(_db.Children.Find(session.ChildId)!)) return Error(403, "Bạn không có quyền với buổi học này");
 
         Copy(request, session);
         _db.SaveChanges();
@@ -69,8 +69,8 @@ public class SessionsController : BaseController
     public IActionResult Delete(int id)
     {
         var session = _db.Sessions.Find(id);
-        if (session == null) return NotFound();
-        if (!CanAccess(_db.Children.Find(session.ChildId)!)) return Forbid();
+        if (session == null) return Error(404, "Không tìm thấy buổi học");
+        if (!CanAccess(_db.Children.Find(session.ChildId)!)) return Error(403, "Bạn không có quyền với buổi học này");
 
         _db.Sessions.Remove(session);
         _db.SaveChanges();

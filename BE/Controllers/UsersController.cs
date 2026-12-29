@@ -22,7 +22,7 @@ public class UsersController : BaseController
         var users = _db.Users
             .Where(u => role == null || u.Role == role)
             .OrderBy(u => u.Id)
-            .Select(u => new { u.Id, u.FullName, u.Email, u.Phone, u.Role })
+            .Select(u => new { u.Id, u.FullName, u.Email, u.Phone, u.Role, u.PhotoUrl })
             .ToList();
         return Ok(users);
     }
@@ -31,11 +31,11 @@ public class UsersController : BaseController
     public IActionResult Create(CreateUserRequest request)
     {
         if (request.Role is not (Roles.Parent or Roles.Specialist or Roles.Admin))
-            return BadRequest(new { message = "Vai trò không hợp lệ" });
+            return Error(400, "Vai trò không hợp lệ");
 
         var email = request.Email.Trim().ToLower();
         if (_db.Users.Any(u => u.Email == email))
-            return BadRequest(new { message = "Email đã được sử dụng" });
+            return Error(409, "Email đã được sử dụng");
 
         var user = new User { FullName = request.FullName, Email = email, Phone = request.Phone, Role = request.Role };
         user.PasswordHash = new PasswordHasher<User>().HashPassword(user, request.Password);
@@ -50,12 +50,12 @@ public class UsersController : BaseController
     public IActionResult Update(int id, UpdateUserRequest request)
     {
         var user = _db.Users.Find(id);
-        if (user == null) return NotFound();
+        if (user == null) return Error(404, "Không tìm thấy tài khoản");
 
         if (!string.IsNullOrEmpty(request.NewPassword))
         {
             if (request.NewPassword.Length < 6)
-                return BadRequest(new { message = "Mật khẩu ít nhất 6 ký tự" });
+                return Error(400, "Mật khẩu ít nhất 6 ký tự");
             user.PasswordHash = new PasswordHasher<User>().HashPassword(user, request.NewPassword);
         }
         user.FullName = request.FullName;

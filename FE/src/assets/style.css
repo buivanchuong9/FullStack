@@ -118,3 +118,13 @@
   .no-print { display: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ===== HỘP HƯỚNG DẪN SỬ DỤNG ===== */
+.driver-popover { font-family: 'Be Vietnam Pro', sans-serif; border-radius: 12px; }
+.driver-popover * { font-family: inherit; }
+.driver-popover-footer button.driver-popover-next-btn {
+  background: #0077C8;
+  border-color: #0077C8;
+  color: white;
+  text-shadow: none;
+}

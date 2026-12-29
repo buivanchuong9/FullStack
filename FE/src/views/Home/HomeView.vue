@@ -45,7 +45,7 @@ onMounted(async () => {
   <!-- Banner: chữ đứng yên, chỉ ảnh trượt -->
   <div class="hero">
     <div class="slide-text">
-      <p class="hero-eyebrow">Trung tâm Mầm Nói</p>
+      <p class="hero-eyebrow">Trung tâm LittleVoice</p>
       <h1>Mỗi đứa trẻ đều có <span class="mark">tiếng nói</span> của riêng mình</h1>
       <p class="lead">Đánh giá đúng, can thiệp phù hợp và đồng hành cùng gia đình từ buổi học đầu tiên.</p>
       <div class="d-flex flex-wrap ga-3">
@@ -143,7 +143,7 @@ onMounted(async () => {
   <!-- Vì sao chọn -->
   <section class="section section-dark">
     <v-container>
-      <SectionTitle v-reveal eyebrow="Vì sao chọn Mầm Nói" title="Cách chúng tôi làm việc" />
+      <SectionTitle v-reveal eyebrow="Vì sao chọn LittleVoice" title="Cách chúng tôi làm việc" />
       <v-row>
         <v-col v-for="(item, index) in reasons" :key="item.title" v-reveal="index * 100" cols="12" sm="6" md="3">
           <div class="reason">
@@ -246,8 +246,8 @@ onMounted(async () => {
         <p>Đặt một buổi đánh giá để biết con đang ở đâu và cần hỗ trợ gì.</p>
       </div>
       <div class="d-flex flex-wrap ga-3">
-        <v-btn color="white" size="large" :to="bookingLink">Đặt lịch ngay</v-btn>
-        <v-btn variant="outlined" size="large" prepend-icon="mdi-phone" :href="`tel:${center.hotline.replace(/\s/g, '')}`">
+        <v-btn color="primary" size="large" :to="bookingLink">Đặt lịch ngay</v-btn>
+        <v-btn variant="outlined" color="primary" size="large" prepend-icon="mdi-phone" :href="`tel:${center.hotline.replace(/\s/g, '')}`">
           {{ center.hotline }}
         </v-btn>
       </div>

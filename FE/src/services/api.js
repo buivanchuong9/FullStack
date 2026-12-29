@@ -6,6 +6,10 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5090/api',
 })
 
+// ảnh tải lên nằm ở BE (/uploads/...), ảnh có sẵn nằm ở FE (/images/...)
+export const getFileUrl = (path) =>
+  path.startsWith('/uploads/') ? new URL(path, api.defaults.baseURL).href : path
+
 // tự gắn token JWT vào mỗi request
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token')
@@ -17,8 +21,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.clear()
+    // riêng đăng nhập sai cũng là 401 thì giữ nguyên trang để hiện lỗi
+    if (error.response?.status === 401 && !error.config.url.startsWith('/auth/')) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
       window.location.href = '/login'
     }
     return Promise.reject(error)
@@ -43,7 +49,8 @@ export function getError(error) {
   const { status, data } = error.response
   const validation = data?.errors && Object.values(data.errors).flat().join(', ')
   const message = data?.message || validation || messages[status] || 'Có lỗi xảy ra'
-  return `${message} (mã lỗi ${status})`
+  const detail = data?.detail ? `: ${data.detail}` : ''
+  return `${message}${detail} (mã lỗi ${status})`
 }
 
 export default api

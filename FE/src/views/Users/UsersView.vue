@@ -2,8 +2,9 @@
 import { computed, onMounted, ref } from 'vue'
 import { useNotifyStore } from '@/stores/notify'
 import * as userService from '@/services/userService'
-import { getError } from '@/services/api'
+import { getError, getFileUrl } from '@/services/api'
 import { getInitial } from '@/utils/format'
+import { usePagination } from '@/utils/usePagination'
 import PageCard from '@/components/PageCard/PageCard.vue'
 import StatRow from '@/components/StatRow/StatRow.vue'
 import SpecialistForm from '@/components/SpecialistForm/SpecialistForm.vue'
@@ -16,6 +17,19 @@ const error = ref('')
 const dialog = ref(false)
 const form = ref({})
 const profileId = ref(null) // bác sĩ đang sửa hồ sơ
+// tách riêng việc đóng mở: đóng hộp thoại thì vẫn giữ id, tránh form tải lại với id rỗng
+const profileDialog = ref(false)
+
+function openProfile(id) {
+  profileId.value = id
+  profileDialog.value = true
+}
+
+// lưu xong thì tải lại bảng để thấy ảnh mới
+async function onProfileSaved() {
+  profileDialog.value = false
+  await loadUsers()
+}
 
 const roles = [
   { title: 'Phụ huynh', value: 'Parent', color: 'primary' },
@@ -37,6 +51,7 @@ const filtered = computed(() => {
       `${u.fullName} ${u.email} ${u.phone}`.toLowerCase().includes(text),
   )
 })
+const { page, pageCount, pageItems } = usePagination(filtered)
 
 async function loadUsers() {
   try {
@@ -96,9 +111,12 @@ async function save() {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="user in filtered" :key="user.id">
+        <tr v-for="user in pageItems" :key="user.id">
           <td class="text-no-wrap">
-            <v-avatar :color="roleOf(user.role).color" size="32" class="mr-3">{{ getInitial(user.fullName) }}</v-avatar>
+            <v-avatar :color="roleOf(user.role).color" size="32" class="mr-3">
+              <v-img v-if="user.photoUrl" :src="getFileUrl(user.photoUrl)" :alt="user.fullName" cover />
+              <template v-else>{{ getInitial(user.fullName) }}</template>
+            </v-avatar>
             {{ user.fullName }}
           </td>
           <td>{{ user.email }}</td>
@@ -107,11 +125,12 @@ async function save() {
           <td class="text-no-wrap"><v-btn size="small" variant="text" icon="mdi-pencil" title="Sửa tài khoản" @click="openForm(user)" />
             <v-btn
               v-if="user.role === 'Specialist'" size="small" variant="text" icon="mdi-card-account-details"
-              title="Sửa hồ sơ giới thiệu" @click="profileId = user.id"
+              title="Sửa hồ sơ giới thiệu" @click="openProfile(user.id)"
             /></td>
         </tr>
       </tbody>
     </v-table>
+    <v-pagination v-if="pageCount > 1" v-model="page" :length="pageCount" :total-visible="7" class="mt-4" />
     <p v-if="filtered.length === 0" class="muted text-center py-6">Không tìm thấy tài khoản.</p>
   </PageCard>
 
@@ -132,9 +151,13 @@ async function save() {
     </PageCard>
   </v-dialog>
 
-  <v-dialog :model-value="profileId !== null" max-width="600" @update:model-value="profileId = null">
+  <v-dialog v-model="profileDialog" max-width="680">
     <PageCard title="Hồ sơ giới thiệu bác sĩ">
-      <SpecialistForm :id="profileId" :key="profileId" @saved="profileId = null" />
+      <SpecialistForm
+        v-if="profileId !== null"
+        :id="profileId" :key="profileId" closable
+        @saved="onProfileSaved" @close="profileDialog = false"
+      />
     </PageCard>
   </v-dialog>
 </template>

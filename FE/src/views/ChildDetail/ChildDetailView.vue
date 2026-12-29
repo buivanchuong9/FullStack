@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useNotifyStore } from '@/stores/notify'
-import { getChildById } from '@/services/childService'
+import { getChildById, updateAssessment } from '@/services/childService'
 import { getAppointments } from '@/services/appointmentService'
 import * as sessionService from '@/services/sessionService'
 import { getError } from '@/services/api'
@@ -25,6 +25,8 @@ const appointments = ref([])
 const error = ref('')
 const dialog = ref(false)
 const form = ref({})
+const assessDialog = ref(false)
+const assessment = ref({})
 
 // API trả buổi mới nhất trước, biểu đồ cần cũ -> mới
 const chartData = computed(() => [...sessions.value].reverse())
@@ -107,12 +109,27 @@ function remove(id) {
   run(() => sessionService.deleteSession(id), 'Đã xóa buổi học')
 }
 
+// bác sĩ / admin ghi đánh giá và mục tiêu
+function openAssessment() {
+  assessment.value = { diagnosis: child.value.diagnosis, goal: child.value.goal }
+  error.value = ''
+  assessDialog.value = true
+}
+
+function saveAssessment() {
+  run(async () => {
+    await updateAssessment(childId, assessment.value)
+    child.value = (await getChildById(childId)).data
+    assessDialog.value = false
+  }, 'Đã lưu đánh giá')
+}
+
 const print = () => window.print()
 </script>
 
 <template>
   <v-btn variant="text" to="/children" prepend-icon="mdi-arrow-left" class="mb-3 no-print">Danh sách hồ sơ</v-btn>
-  <v-alert v-if="error && !dialog" type="error" variant="tonal" class="mb-4">{{ error }}</v-alert>
+  <v-alert v-if="error && !dialog && !assessDialog" type="error" variant="tonal" class="mb-4">{{ error }}</v-alert>
 
   <template v-if="child">
     <v-card border flat class="pa-6 mb-4">
@@ -145,14 +162,32 @@ const print = () => window.print()
     <v-row class="mb-1">
       <v-col cols="12" md="6">
         <PageCard title="Đánh giá ban đầu" class="h-100">
-          <p>{{ child.diagnosis || 'Chưa ghi' }}</p>
+          <template #actions>
+            <v-btn
+              v-if="auth.role !== 'Parent'" size="small" variant="tonal" color="primary" prepend-icon="mdi-pencil"
+              class="no-print" @click="openAssessment"
+            >
+              {{ child.diagnosis ? 'Sửa đánh giá' : 'Ghi đánh giá' }}
+            </v-btn>
+          </template>
+          <p v-if="child.diagnosis">{{ child.diagnosis }}</p>
+          <template v-else>
+            <p class="muted">Chưa đánh giá. Bác sĩ sẽ ghi sau buổi khám đầu tiên.</p>
+            <v-btn
+              v-if="auth.role === 'Parent'" to="/appointments" color="primary" size="small" class="mt-2 no-print"
+              prepend-icon="mdi-calendar-plus"
+            >
+              Đặt lịch đánh giá
+            </v-btn>
+          </template>
           <p class="text-caption muted mt-3">Địa chỉ</p>
           <p>{{ child.address || 'Chưa ghi' }}</p>
         </PageCard>
       </v-col>
       <v-col cols="12" md="6">
         <PageCard title="Mục tiêu can thiệp" class="h-100">
-          <p>{{ child.goal || 'Chưa ghi' }}</p>
+          <p v-if="child.goal">{{ child.goal }}</p>
+          <p v-else class="muted">Sẽ có sau khi trẻ được đánh giá.</p>
         </PageCard>
       </v-col>
     </v-row>
@@ -194,6 +229,19 @@ const print = () => window.print()
       </v-col>
     </v-row>
   </template>
+
+  <v-dialog v-model="assessDialog" max-width="560">
+    <PageCard title="Đánh giá và mục tiêu" :error="error">
+      <form @submit.prevent="saveAssessment">
+        <v-textarea v-model="assessment.diagnosis" label="Đánh giá ban đầu" rows="3" required />
+        <v-textarea v-model="assessment.goal" label="Mục tiêu can thiệp" rows="3" required />
+        <div class="d-flex justify-end ga-2">
+          <v-btn variant="text" @click="assessDialog = false">Đóng</v-btn>
+          <v-btn type="submit" color="primary">Lưu</v-btn>
+        </div>
+      </form>
+    </PageCard>
+  </v-dialog>
 
   <v-dialog v-model="dialog" max-width="560">
     <PageCard :title="form.id ? 'Sửa buổi học' : 'Thêm buổi học'" :error="error">

@@ -164,9 +164,9 @@
   font-size: 0.8rem;
 }
 
-.cta { padding: 48px 0; background: #b85a15; color: white; }
+.cta { padding: 48px 0; background: #eef6fd; color: #0d2247; }
 .cta h2 { font-size: 1.6rem; margin-bottom: 4px; }
-.cta .text-white { color: #8a3f0a !important; }
+.cta p { color: #5b6577; }
 
 /* ===== MÀN HÌNH NHỎ ===== */
 @media (max-width: 959px) {

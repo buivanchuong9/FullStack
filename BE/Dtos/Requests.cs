@@ -5,26 +5,26 @@ namespace BE.Dtos;
 
 public class LoginRequest
 {
-    [Required, EmailAddress] public string Email { get; set; } = "";
-    [Required] public string Password { get; set; } = "";
+    [Required(ErrorMessage = "Email không được để trống"), EmailAddress(ErrorMessage = "Email không đúng định dạng, ví dụ ten@gmail.com")] public string Email { get; set; } = "";
+    [Required(ErrorMessage = "Mật khẩu không được để trống")] public string Password { get; set; } = "";
 }
 
 public class RegisterRequest
 {
-    [Required] public string FullName { get; set; } = "";
-    [Required, EmailAddress] public string Email { get; set; } = "";
-    [Required, MinLength(6)] public string Password { get; set; } = "";
+    [Required(ErrorMessage = "Họ tên không được để trống")] public string FullName { get; set; } = "";
+    [Required(ErrorMessage = "Email không được để trống"), EmailAddress(ErrorMessage = "Email không đúng định dạng, ví dụ ten@gmail.com")] public string Email { get; set; } = "";
+    [Required(ErrorMessage = "Mật khẩu không được để trống"), MinLength(6, ErrorMessage = "Mật khẩu phải có ít nhất 6 ký tự")] public string Password { get; set; } = "";
     public string Phone { get; set; } = "";
 }
 
 public class CreateUserRequest : RegisterRequest
 {
-    [Required] public string Role { get; set; } = "";
+    [Required(ErrorMessage = "Vai trò không được để trống")] public string Role { get; set; } = "";
 }
 
 public class ProgramRequest
 {
-    [Required] public string Name { get; set; } = "";
+    [Required(ErrorMessage = "Tên chương trình không được để trống")] public string Name { get; set; } = "";
     public string AgeRange { get; set; } = "";
     public string Description { get; set; } = "";
     public string Duration { get; set; } = "";
@@ -38,13 +38,18 @@ public class ProgramRequest
 
 public class ChildRequest
 {
-    [Required] public string FullName { get; set; } = "";
-    [Required] public DateOnly? BirthDate { get; set; }
-    [Required] public string Gender { get; set; } = "";
+    [Required(ErrorMessage = "Họ tên không được để trống")] public string FullName { get; set; } = "";
+    [Required(ErrorMessage = "Ngày sinh không được để trống")] public DateOnly? BirthDate { get; set; }
+    [Required(ErrorMessage = "Giới tính không được để trống")] public string Gender { get; set; } = "";
     public string Note { get; set; } = "";
     public string Address { get; set; } = "";
-    public string Diagnosis { get; set; } = "";
-    public string Goal { get; set; } = "";
+}
+
+// đánh giá ban đầu và mục tiêu: chỉ người có chuyên môn điền, sau khi khám trẻ
+public class AssessmentRequest
+{
+    [Required(ErrorMessage = "Đánh giá ban đầu không được để trống")] public string Diagnosis { get; set; } = "";
+    [Required(ErrorMessage = "Mục tiêu can thiệp không được để trống")] public string Goal { get; set; } = "";
 }
 
 public class AssignRequest
@@ -54,34 +59,35 @@ public class AssignRequest
 
 public class AppointmentRequest
 {
-    [Required] public int? ChildId { get; set; }
-    [Required] public DateTime? Time { get; set; }
-    [Required] public string Type { get; set; } = "";
+    [Required(ErrorMessage = "Hồ sơ trẻ không được để trống")] public int? ChildId { get; set; }
+    [Required(ErrorMessage = "Thời gian hẹn không được để trống")] public DateTime? Time { get; set; }
+    [Required(ErrorMessage = "Loại lịch không được để trống")] public string Type { get; set; } = "";
     public string Note { get; set; } = "";
+    public int? SpecialistId { get; set; } // bác sĩ phụ huynh muốn đăng ký, để trống thì trung tâm xếp
 }
 
 public class UpdateAppointmentRequest
 {
-    [Required] public string Status { get; set; } = "";
+    [Required(ErrorMessage = "Trạng thái không được để trống")] public string Status { get; set; } = "";
     public int? SpecialistId { get; set; }
 }
 
 public class SessionRequest
 {
-    [Required] public int? ChildId { get; set; }
-    [Required] public DateOnly? Date { get; set; }
-    [Required] public string Content { get; set; } = "";
+    [Required(ErrorMessage = "Hồ sơ trẻ không được để trống")] public int? ChildId { get; set; }
+    [Required(ErrorMessage = "Ngày học không được để trống")] public DateOnly? Date { get; set; }
+    [Required(ErrorMessage = "Nội dung buổi học không được để trống")] public string Content { get; set; } = "";
     public string Comment { get; set; } = "";
     public string Homework { get; set; } = "";
-    [Range(1, 10)] public int Listening { get; set; }
-    [Range(1, 10)] public int Pronunciation { get; set; }
-    [Range(1, 10)] public int Vocabulary { get; set; }
-    [Range(1, 10)] public int Communication { get; set; }
+    [Range(1, 10, ErrorMessage = "Điểm nghe hiểu phải từ 1 đến 10")] public int Listening { get; set; }
+    [Range(1, 10, ErrorMessage = "Điểm phát âm phải từ 1 đến 10")] public int Pronunciation { get; set; }
+    [Range(1, 10, ErrorMessage = "Điểm vốn từ phải từ 1 đến 10")] public int Vocabulary { get; set; }
+    [Range(1, 10, ErrorMessage = "Điểm giao tiếp phải từ 1 đến 10")] public int Communication { get; set; }
 }
 
 public class ProfileRequest
 {
-    [Required] public string FullName { get; set; } = "";
+    [Required(ErrorMessage = "Họ tên không được để trống")] public string FullName { get; set; } = "";
     public string Phone { get; set; } = "";
 }
 
@@ -93,8 +99,8 @@ public class UpdateUserRequest : ProfileRequest
 
 public class ChangePasswordRequest
 {
-    [Required] public string OldPassword { get; set; } = "";
-    [Required, MinLength(6)] public string NewPassword { get; set; } = "";
+    [Required(ErrorMessage = "Mật khẩu cũ không được để trống")] public string OldPassword { get; set; } = "";
+    [Required(ErrorMessage = "Mật khẩu mới không được để trống"), MinLength(6, ErrorMessage = "Mật khẩu mới phải có ít nhất 6 ký tự")] public string NewPassword { get; set; } = "";
 }
 
 public class SpecialistRequest
@@ -102,12 +108,12 @@ public class SpecialistRequest
     public string Title { get; set; } = "";
     public string Specialty { get; set; } = "";
     public string Degree { get; set; } = "";
-    [Range(0, 60)] public int Experience { get; set; }
+    [Range(0, 60, ErrorMessage = "Số năm kinh nghiệm phải từ 0 đến 60")] public int Experience { get; set; }
     public string Bio { get; set; } = "";
     public string PhotoUrl { get; set; } = "";
 }
 
 public class StatusRequest
 {
-    [Required] public string Status { get; set; } = "";
+    [Required(ErrorMessage = "Trạng thái không được để trống")] public string Status { get; set; } = "";
 }
