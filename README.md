@@ -8,7 +8,7 @@ BE: ASP.NET Core 8 Web API, Entity Framework Core, PostgreSQL, JWT
 
 ### Chuẩn bị trên máy mới
 
-Cài .NET SDK 8, Node.js (20.19 trở lên hoặc 22.12 trở lên) và PostgreSQL.
+Cài .NET SDK 8, Node.js (20.19 trở lên hoặc 22.12 trở lên) và Docker Desktop.
 
 Tạo file `.env` từ file mẫu (chạy ở thư mục gốc, Windows dùng `copy` thay cho `cp`):
 
@@ -17,16 +17,23 @@ cp BE/.env.example BE/.env
 cp FE/.env.example FE/.env
 ```
 
-Mở `BE/.env`, sửa `Username` và `Password` cho đúng PostgreSQL trên máy đó.
-File `.env` chứa mật khẩu nên không đưa lên git.
+File mẫu đã khớp với database trong `docker-compose.yml` (cổng 5433), không cần sửa gì.
+Nếu dùng PostgreSQL cài sẵn trên máy thì sửa dòng `ConnectionStrings__Default` trong `BE/.env`.
+File `.env` không đưa lên git.
 
 ### Chạy
 
-PostgreSQL phải đang chạy.
+Mở Docker Desktop, rồi ở thư mục gốc bật database:
+
+```bash
+docker compose up -d
+```
+
+Sau đó:
 
 ```bash
 cd BE
-dotnet run          # http://localhost:5080/swagger
+dotnet run          # http://localhost:5090/swagger
 ```
 
 ```bash
@@ -82,7 +89,7 @@ FE/src/
 2. FE: thêm file trong `services`, thêm folder màn mới trong `views` (file `.vue` và `.css`), khai báo trong `router` và menu ở `App.vue`.
 
 Lưu ý: dự án dùng `EnsureCreated`, nên khi đổi Models phải xóa database
-(`dropdb trungtam_chamnoi`, mất hết dữ liệu) rồi chạy lại, hoặc chuyển sang EF Migrations.
+(`docker compose down -v` rồi `docker compose up -d`, mất hết dữ liệu) rồi chạy lại, hoặc chuyển sang EF Migrations.
 
 ## Ảnh
 

@@ -1,0 +1,17 @@
+# Database PostgreSQL riêng cho dự án, chạy bằng: docker compose up -d
+# Mật khẩu này chỉ dùng khi học trên máy cá nhân (cổng chỉ mở cho chính máy đó)
+services:
+  db:
+    image: postgres:17
+    container_name: trungtam_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: trungtam123
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - trungtam_db_data:/var/lib/postgresql/data
+
+volumes:
+  trungtam_db_data:
+    name: trungtam_db_data
